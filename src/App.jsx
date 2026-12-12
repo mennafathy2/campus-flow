@@ -1,3 +1,13 @@
+import { Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import NotFoundPage from './pages/NotFoundPage';
+
 export default function App() {
-  return <h1>Campus Flow</h1>;
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
 }
