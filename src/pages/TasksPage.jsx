@@ -5,12 +5,14 @@ import TaskFilters from '../components/TaskFilters';
 import TaskItem from '../components/TaskItem';
 import { EmptyState, ErrorState, Loader } from '../components/StateViews';
 import { useData } from '../context/DataContext';
+import { useProfile } from '../context/ProfileContext';
 import useTaskEditor from '../hooks/useTaskEditor';
 import { STATUSES } from '../utils/constants';
 import { DEFAULT_FILTERS, filterTasks, sortTasks } from '../utils/taskFilters';
 
 export default function TasksPage() {
   const { tasks, courses, loading, error, reload, getCourse, setTaskStatus } = useData();
+  const { profile } = useProfile();
   const taskEditor = useTaskEditor();
   const [view, setView] = useState('list');
   const [dragOver, setDragOver] = useState(null);
@@ -20,7 +22,7 @@ export default function TasksPage() {
   const filters = Object.fromEntries(
     Object.entries(DEFAULT_FILTERS).map(([key, fallback]) => [key, params.get(key) ?? fallback]),
   );
-  const sort = params.get('sort') ?? 'dueDate-asc';
+  const sort = params.get('sort') ?? profile?.preferences?.defaultSort ?? 'dueDate-asc';
   const hasActive = Object.entries(DEFAULT_FILTERS).some(([key, fallback]) => filters[key] !== fallback);
 
   const setParam = (key, value) => {

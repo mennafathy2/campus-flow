@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useProfile } from '../context/ProfileContext';
+import { initials } from '../utils/format';
 
 const LINKS = [
   { to: '/', label: 'Dashboard', icon: '▦', end: true },
@@ -9,6 +11,7 @@ const LINKS = [
 ];
 
 export default function Layout() {
+  const { profile } = useProfile();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -42,6 +45,15 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        {profile && (
+          <NavLink to="/profile" className="sidebar-user">
+            <span className="avatar">{initials(profile.name)}</span>
+            <span>
+              <strong>{profile.name}</strong>
+              <small>{profile.major}</small>
+            </span>
+          </NavLink>
+        )}
       </aside>
       <main className="content">
         <Outlet />
