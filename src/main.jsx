@@ -6,6 +6,7 @@ import { DataProvider } from './context/DataContext';
 import { ToastProvider } from './context/ToastContext';
 import './styles/base.css';
 import './styles/tasks.css';
+import './styles/courses.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
