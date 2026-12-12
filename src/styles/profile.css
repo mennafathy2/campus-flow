@@ -1,0 +1,65 @@
+[data-theme='dark'] {
+  --bg: #191919;
+  --surface: #222222;
+  --surface-2: #2c2c2c;
+  --border: #363636;
+  --text: #ececea;
+  --text-muted: #9b9b97;
+  --accent: #818cf8;
+  --accent-soft: #2b2c4a;
+  --danger: #f87171;
+  --danger-soft: #3d2323;
+  --success: #34d399;
+  --success-soft: #1d3a2f;
+  --warning: #fbbf24;
+  --warning-soft: #3d3220;
+  --info: #60a5fa;
+  --info-soft: #1e2d45;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+.profile-view {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.details.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0;
+}
+
+.details.compact dt {
+  font-size: 0.8rem;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.pref-row:first-of-type {
+  border-top: none;
+}
+
+.pref-row p {
+  margin: 0;
+}
+
+.pref-row select {
+  width: auto;
+}
