@@ -1,0 +1,146 @@
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-list.card {
+  padding: 0.25rem 1.25rem;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.task-item:first-child {
+  border-top: none;
+}
+
+.task-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.task-title {
+  font-weight: 600;
+}
+
+.task-title:hover {
+  color: var(--accent);
+}
+
+.task-item.is-done .task-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.status-select {
+  width: auto;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-picker button[aria-pressed='true'].status-todo {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.status-picker button[aria-pressed='true'].status-progress {
+  background: var(--info);
+  color: #fff;
+}
+
+.status-picker button[aria-pressed='true'].status-done {
+  background: var(--success);
+  color: #fff;
+}
+
+.status-picker button:not([aria-pressed='true']) {
+  background: transparent;
+}
+
+/* Board view */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 1rem;
+  overflow-x: auto;
+}
+
+.board-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 2px dashed transparent;
+  min-height: 200px;
+  transition: border-color 0.15s;
+}
+
+.board-column.drag-over {
+  border-color: var(--accent);
+}
+
+.board-column > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.board .task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.board .task-item {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: grab;
+}
+
+.board .task-actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .task-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .task-actions {
+    justify-content: flex-end;
+  }
+}

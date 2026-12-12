@@ -5,6 +5,7 @@ import App from './App';
 import { DataProvider } from './context/DataContext';
 import { ToastProvider } from './context/ToastContext';
 import './styles/base.css';
+import './styles/tasks.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
