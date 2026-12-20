@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useProfile } from '../context/ProfileContext';
-import { initials } from '../utils/format';
 
 const LINKS = [
-  { to: '/', label: 'Dashboard', icon: '▦', end: true },
+  { to: '/', label: 'Dashboard', icon: '▦' },
   { to: '/courses', label: 'Courses', icon: '📚' },
   { to: '/tasks', label: 'Tasks', icon: '✓' },
   { to: '/profile', label: 'Profile & Settings', icon: '⚙' },
@@ -13,11 +12,6 @@ const LINKS = [
 export default function Layout() {
   const { profile } = useProfile();
   const [menuOpen, setMenuOpen] = useState(false);
-  const location = useLocation();
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
 
   return (
     <div className="app-shell">
@@ -25,29 +19,27 @@ export default function Layout() {
         <div className="brand">
           <span className="brand-logo">✓</span>
           <span>Campus Flow</span>
-          <button
-            type="button"
-            className="icon-btn menu-toggle"
-            aria-label="Toggle navigation"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
+          <button type="button" className="icon-btn menu-toggle" onClick={() => setMenuOpen(!menuOpen)}>
             ☰
           </button>
         </div>
         <nav className="nav">
           {LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
-              <span className="nav-icon" aria-hidden="true">
-                {link.icon}
-              </span>
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              className="nav-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="nav-icon">{link.icon}</span>
               {link.label}
             </NavLink>
           ))}
         </nav>
         {profile && (
-          <NavLink to="/profile" className="sidebar-user">
-            <span className="avatar">{initials(profile.name)}</span>
+          <NavLink to="/profile" className="sidebar-user" onClick={() => setMenuOpen(false)}>
+            <span className="avatar">{profile.name[0]}</span>
             <span>
               <strong>{profile.name}</strong>
               <small>{profile.major}</small>

@@ -1,40 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
-import { COURSE_COLORS } from '../utils/constants';
-
-const EMPTY = { name: '', code: '', instructor: '', description: '', color: COURSE_COLORS[0] };
 
 export default function CourseForm({ initial, onSubmit, onCancel }) {
-  const [values, setValues] = useState({ ...EMPTY, ...initial });
+  const [values, setValues] = useState(
+    initial || { name: '', code: '', instructor: '', description: '' },
+  );
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const nameRef = useRef(null);
 
+  // Bonus: focus the first input when the form opens.
   useEffect(() => {
     nameRef.current.focus();
   }, []);
 
-  const change = (e) => setValues({ ...values, [e.target.name]: e.target.value });
-
-  const validate = () => {
-    const next = {};
-    if (!values.name.trim()) next.name = 'Course name is required';
-    if (!values.code.trim()) next.code = 'Course code is required';
-    if (!values.instructor.trim()) next.instructor = 'Instructor is required';
-    setErrors(next);
-    return Object.keys(next).length === 0;
+  const handleChange = (e) => {
+    setValues({ ...values, [e.target.name]: e.target.value });
   };
 
-  const submit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    const newErrors = {};
+    if (!values.name.trim()) newErrors.name = 'Course name is required';
+    if (!values.code.trim()) newErrors.code = 'Course code is required';
+    if (!values.instructor.trim()) newErrors.instructor = 'Instructor is required';
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
     setSaving(true);
     try {
       await onSubmit({
         name: values.name.trim(),
-        code: values.code.trim().toUpperCase(),
+        code: values.code.trim(),
         instructor: values.instructor.trim(),
         description: values.description.trim(),
-        color: values.color,
       });
     } catch {
       setSaving(false);
@@ -42,50 +40,34 @@ export default function CourseForm({ initial, onSubmit, onCancel }) {
   };
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" onSubmit={handleSubmit} noValidate>
       <label className="field">
         <span>Course name *</span>
-        <input ref={nameRef} name="name" value={values.name} onChange={change} placeholder="e.g. Human-Computer Interaction" />
+        <input ref={nameRef} name="name" value={values.name} onChange={handleChange} />
         {errors.name && <small className="field-error">{errors.name}</small>}
       </label>
       <div className="field-row">
         <label className="field">
           <span>Code *</span>
-          <input name="code" value={values.code} onChange={change} placeholder="e.g. CS 340" />
+          <input name="code" value={values.code} onChange={handleChange} />
           {errors.code && <small className="field-error">{errors.code}</small>}
         </label>
         <label className="field">
           <span>Instructor *</span>
-          <input name="instructor" value={values.instructor} onChange={change} placeholder="e.g. Dr. Sara Hassan" />
+          <input name="instructor" value={values.instructor} onChange={handleChange} />
           {errors.instructor && <small className="field-error">{errors.instructor}</small>}
         </label>
       </div>
       <label className="field">
         <span>Description</span>
-        <textarea name="description" rows="3" value={values.description} onChange={change} />
+        <textarea name="description" rows="3" value={values.description} onChange={handleChange} />
       </label>
-      <fieldset className="field">
-        <span>Color</span>
-        <div className="swatches">
-          {COURSE_COLORS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              className={`swatch ${values.color === color ? 'selected' : ''}`}
-              style={{ background: color }}
-              aria-label={`Color ${color}`}
-              aria-pressed={values.color === color}
-              onClick={() => setValues({ ...values, color })}
-            />
-          ))}
-        </div>
-      </fieldset>
       <div className="form-actions">
         <button type="button" className="btn" onClick={onCancel} disabled={saving}>
           Cancel
         </button>
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Saving…' : initial ? 'Save changes' : 'Add course'}
+          {saving ? 'Saving…' : 'Save'}
         </button>
       </div>
     </form>

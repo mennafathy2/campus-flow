@@ -3,37 +3,38 @@ import { PRIORITIES, STATUSES } from '../utils/constants';
 import { todayISO } from '../utils/dates';
 
 export default function TaskForm({ initial, courses, defaultCourseId, onSubmit, onCancel }) {
-  const [values, setValues] = useState({
-    title: '',
-    description: '',
-    courseId: defaultCourseId ?? courses[0]?.id ?? '',
-    dueDate: todayISO(),
-    priority: 'Medium',
-    status: 'To Do',
-    ...initial,
-  });
+  const [values, setValues] = useState(
+    initial || {
+      title: '',
+      description: '',
+      courseId: defaultCourseId || courses[0]?.id || '',
+      dueDate: todayISO(),
+      priority: 'Medium',
+      status: 'To Do',
+    },
+  );
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const titleRef = useRef(null);
 
+  // Bonus: focus the title input when the form opens.
   useEffect(() => {
     titleRef.current.focus();
   }, []);
 
-  const change = (e) => setValues({ ...values, [e.target.name]: e.target.value });
-
-  const validate = () => {
-    const next = {};
-    if (!values.title.trim()) next.title = 'Title is required';
-    if (values.courseId === '') next.courseId = 'Choose a course';
-    if (!values.dueDate) next.dueDate = 'Due date is required';
-    setErrors(next);
-    return Object.keys(next).length === 0;
+  const handleChange = (e) => {
+    setValues({ ...values, [e.target.name]: e.target.value });
   };
 
-  const submit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    const newErrors = {};
+    if (!values.title.trim()) newErrors.title = 'Title is required';
+    if (!values.courseId) newErrors.courseId = 'Choose a course';
+    if (!values.dueDate) newErrors.dueDate = 'Due date is required';
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
     setSaving(true);
     try {
       await onSubmit({
@@ -50,24 +51,24 @@ export default function TaskForm({ initial, courses, defaultCourseId, onSubmit, 
   };
 
   return (
-    <form className="form" onSubmit={submit} noValidate>
+    <form className="form" onSubmit={handleSubmit} noValidate>
       <label className="field">
         <span>Title *</span>
-        <input ref={titleRef} name="title" value={values.title} onChange={change} placeholder="e.g. Usability test report" />
+        <input ref={titleRef} name="title" value={values.title} onChange={handleChange} />
         {errors.title && <small className="field-error">{errors.title}</small>}
       </label>
       <label className="field">
         <span>Description</span>
-        <textarea name="description" rows="3" value={values.description} onChange={change} />
+        <textarea name="description" rows="3" value={values.description} onChange={handleChange} />
       </label>
       <div className="field-row">
         <label className="field">
           <span>Course *</span>
-          <select name="courseId" value={values.courseId} onChange={change}>
+          <select name="courseId" value={values.courseId} onChange={handleChange}>
             {courses.length === 0 && <option value="">Add a course first</option>}
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.code} — {c.name}
+                {c.code} - {c.name}
               </option>
             ))}
           </select>
@@ -75,14 +76,14 @@ export default function TaskForm({ initial, courses, defaultCourseId, onSubmit, 
         </label>
         <label className="field">
           <span>Due date *</span>
-          <input type="date" name="dueDate" value={values.dueDate} onChange={change} />
+          <input type="date" name="dueDate" value={values.dueDate} onChange={handleChange} />
           {errors.dueDate && <small className="field-error">{errors.dueDate}</small>}
         </label>
       </div>
       <div className="field-row">
         <label className="field">
           <span>Priority</span>
-          <select name="priority" value={values.priority} onChange={change}>
+          <select name="priority" value={values.priority} onChange={handleChange}>
             {PRIORITIES.map((p) => (
               <option key={p}>{p}</option>
             ))}
@@ -90,7 +91,7 @@ export default function TaskForm({ initial, courses, defaultCourseId, onSubmit, 
         </label>
         <label className="field">
           <span>Status</span>
-          <select name="status" value={values.status} onChange={change}>
+          <select name="status" value={values.status} onChange={handleChange}>
             {STATUSES.map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -102,7 +103,7 @@ export default function TaskForm({ initial, courses, defaultCourseId, onSubmit, 
           Cancel
         </button>
         <button type="submit" className="btn btn-primary" disabled={saving || courses.length === 0}>
-          {saving ? 'Saving…' : initial ? 'Save changes' : 'Add task'}
+          {saving ? 'Saving…' : 'Save'}
         </button>
       </div>
     </form>

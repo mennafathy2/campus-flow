@@ -5,32 +5,28 @@
       "name": "Human-Computer Interaction",
       "code": "CS 340",
       "instructor": "Dr. Sara Hassan",
-      "description": "Principles of user-centred design, usability evaluation, prototyping and accessibility.",
-      "color": "#6366f1"
+      "description": "Principles of user-centred design, usability evaluation, prototyping and accessibility."
     },
     {
       "id": 2,
       "name": "Data Structures",
       "code": "CS 211",
       "instructor": "Dr. Omar Khaled",
-      "description": "Lists, stacks, queues, trees, heaps, hash tables and graphs with complexity analysis.",
-      "color": "#0ea5e9"
+      "description": "Lists, stacks, queues, trees, heaps, hash tables and graphs with complexity analysis."
     },
     {
       "id": 3,
       "name": "Database Systems",
       "code": "IS 301",
       "instructor": "Dr. Mona Adel",
-      "description": "Relational model, SQL, normalisation, transactions and indexing.",
-      "color": "#10b981"
+      "description": "Relational model, SQL, normalisation, transactions and indexing."
     },
     {
       "id": 4,
       "name": "Software Engineering",
       "code": "SE 320",
       "instructor": "Dr. Ahmed Fathy",
-      "description": "Requirements, design patterns, testing and agile project management.",
-      "color": "#f59e0b"
+      "description": "Requirements, design patterns, testing and agile project management."
     }
   ],
   "tasks": [
@@ -42,7 +38,6 @@
       "dueDate": "2026-12-18",
       "priority": "High",
       "status": "In Progress",
-      "createdAt": "2026-12-01T09:00:00.000Z",
       "updatedAt": "2026-12-10T14:20:00.000Z"
     },
     {
@@ -53,7 +48,6 @@
       "dueDate": "2026-12-08",
       "priority": "Medium",
       "status": "Completed",
-      "createdAt": "2026-11-25T10:00:00.000Z",
       "updatedAt": "2026-12-07T18:00:00.000Z"
     },
     {
@@ -64,7 +58,6 @@
       "dueDate": "2026-12-15",
       "priority": "High",
       "status": "To Do",
-      "createdAt": "2026-12-03T08:30:00.000Z",
       "updatedAt": "2026-12-03T08:30:00.000Z"
     },
     {
@@ -75,7 +68,6 @@
       "dueDate": "2026-12-20",
       "priority": "Low",
       "status": "To Do",
-      "createdAt": "2026-12-04T12:00:00.000Z",
       "updatedAt": "2026-12-09T11:00:00.000Z"
     },
     {
@@ -86,7 +78,6 @@
       "dueDate": "2026-12-14",
       "priority": "Medium",
       "status": "In Progress",
-      "createdAt": "2026-12-02T09:15:00.000Z",
       "updatedAt": "2026-12-11T16:45:00.000Z"
     },
     {
@@ -97,7 +88,6 @@
       "dueDate": "2026-12-22",
       "priority": "Low",
       "status": "To Do",
-      "createdAt": "2026-12-05T13:00:00.000Z",
       "updatedAt": "2026-12-05T13:00:00.000Z"
     },
     {
@@ -108,7 +98,6 @@
       "dueDate": "2026-12-16",
       "priority": "Medium",
       "status": "To Do",
-      "createdAt": "2026-12-06T10:00:00.000Z",
       "updatedAt": "2026-12-08T09:30:00.000Z"
     },
     {
@@ -119,7 +108,6 @@
       "dueDate": "2026-12-10",
       "priority": "High",
       "status": "Completed",
-      "createdAt": "2026-11-28T15:00:00.000Z",
       "updatedAt": "2026-12-10T08:00:00.000Z"
     }
   ],
@@ -131,8 +119,7 @@
     "year": "3",
     "bio": "Trying to stay on top of deadlines.",
     "preferences": {
-      "theme": "light",
-      "defaultSort": "dueDate-asc"
+      "theme": "light"
     }
   }
 }

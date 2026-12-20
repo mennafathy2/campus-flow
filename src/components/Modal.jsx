@@ -1,32 +1,15 @@
-import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
-export default function Modal({ open, title, onClose, children, size = 'md' }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    document.body.classList.add('no-scroll');
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('no-scroll');
-    };
-  }, [open, onClose]);
-
+// Rendered with a portal into #modal-root (in index.html).
+export default function Modal({ open, title, onClose, children }) {
   if (!open) return null;
 
   return createPortal(
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <div
-        className={`modal modal-${size}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal modal-md" onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
-          <h2 id="modal-title">{title}</h2>
-          <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+          <h2>{title}</h2>
+          <button type="button" className="icon-btn" onClick={onClose}>
             ×
           </button>
         </header>

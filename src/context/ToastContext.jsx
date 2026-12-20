@@ -1,50 +1,39 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createContext, useContext, useState } from 'react';
 
 const ToastContext = createContext(null);
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
-  const nextId = useRef(1);
 
-  const dismiss = useCallback((id) => {
+  const removeToast = (id) => {
     setToasts((list) => list.filter((t) => t.id !== id));
-  }, []);
+  };
 
-  const notify = useCallback(
-    (type, message) => {
-      const id = nextId.current++;
-      setToasts((list) => [...list, { id, type, message }]);
-      setTimeout(() => dismiss(id), 3500);
-    },
-    [dismiss],
-  );
+  const showToast = (type, message) => {
+    const id = Date.now() + Math.random();
+    setToasts((list) => [...list, { id, type, message }]);
+    setTimeout(() => removeToast(id), 3000);
+  };
 
-  const value = useMemo(
-    () => ({
-      success: (message) => notify('success', message),
-      error: (message) => notify('error', message),
-    }),
-    [notify],
-  );
+  const toast = {
+    success: (message) => showToast('success', message),
+    error: (message) => showToast('error', message),
+  };
 
   return (
-    <ToastContext.Provider value={value}>
+    <ToastContext.Provider value={toast}>
       {children}
-      {createPortal(
-        <div className="toast-stack" role="status" aria-live="polite">
-          {toasts.map((t) => (
-            <div key={t.id} className={`toast toast-${t.type}`}>
-              <span>{t.type === 'success' ? '✓' : '!'}</span>
-              <p>{t.message}</p>
-              <button type="button" aria-label="Dismiss" onClick={() => dismiss(t.id)}>
-                ×
-              </button>
-            </div>
-          ))}
-        </div>,
-        document.body,
-      )}
+      <div className="toast-stack">
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast toast-${t.type}`}>
+            <span>{t.type === 'success' ? '✓' : '!'}</span>
+            <p>{t.message}</p>
+            <button type="button" onClick={() => removeToast(t.id)}>
+              ×
+            </button>
+          </div>
+        ))}
+      </div>
     </ToastContext.Provider>
   );
 }
