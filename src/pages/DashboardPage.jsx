@@ -1,41 +1,32 @@
 import { Link } from 'react-router-dom';
-import { CourseChip, StatusBadge } from '../components/Badges';
+import { StatusBadge } from '../components/Badges';
 import StatCard from '../components/StatCard';
 import { EmptyState, ErrorState, Loader } from '../components/StateViews';
 import { useData } from '../context/DataContext';
-import { STATUSES, STATUS_CLASS } from '../utils/constants';
-import { daysUntil, dueLabel, isOverdue, timeAgo } from '../utils/dates';
-
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
+import { STATUSES } from '../utils/constants';
+import { formatDate, todayISO } from '../utils/dates';
 
 export default function DashboardPage() {
-  const { courses, tasks, loading, error, reload, getCourse } = useData();
+  const { courses, tasks, loading, error, loadData, getCourse } = useData();
 
-  if (loading) return <Loader label="Loading your dashboard…" />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
+  if (loading) return <Loader label="Loading dashboard…" />;
+  if (error) return <ErrorState message={error} onRetry={loadData} />;
 
-  const counts = Object.fromEntries(STATUSES.map((s) => [s, tasks.filter((t) => t.status === s).length]));
-  const completion = tasks.length ? Math.round((counts.Completed / tasks.length) * 100) : 0;
-  const overdue = tasks.filter(isOverdue).length;
-
+  // Tasks that are not completed and not past their due date, soonest first.
   const upcoming = tasks
-    .filter((t) => t.status !== 'Completed' && daysUntil(t.dueDate) >= 0)
+    .filter((t) => t.status !== 'Completed' && t.dueDate >= todayISO())
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 5);
 
+  // The 5 tasks changed most recently.
   const recent = [...tasks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
 
   return (
     <div className="page">
       <header className="page-header">
         <div>
-          <h1>{greeting()} 👋</h1>
-          <p className="muted">Here is where your semester stands today.</p>
+          <h1>Dashboard</h1>
+          <p className="muted">An overview of your courses and tasks.</p>
         </div>
         <div className="header-actions">
           <Link to="/courses" className="btn">
@@ -47,51 +38,35 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <section className="stats-grid" aria-label="Totals">
-        <StatCard label="Courses" value={courses.length} to="/courses" tone="accent" />
-        <StatCard label="Tasks" value={tasks.length} to="/tasks" tone="accent" />
-        <StatCard label="Overdue" value={overdue} tone={overdue ? 'danger' : 'default'} hint={overdue ? 'Needs attention' : 'All on track'} />
-        <StatCard label="Completion" value={`${completion}%`} tone="success" hint={`${counts.Completed} of ${tasks.length} done`} />
+      <section className="stats-grid">
+        <StatCard label="Courses" value={courses.length} to="/courses" />
+        <StatCard label="Tasks" value={tasks.length} to="/tasks" />
       </section>
 
       <section className="card">
         <h2>Tasks by status</h2>
-        <div className="progress-bar" aria-hidden="true">
-          {STATUSES.map((s) => (
-            <span
-              key={s}
-              className={`segment status-${STATUS_CLASS[s]}`}
-              style={{ width: `${tasks.length ? (counts[s] / tasks.length) * 100 : 0}%` }}
-            />
-          ))}
-        </div>
         <div className="status-stats">
-          {STATUSES.map((s) => (
-            <Link key={s} to={`/tasks?status=${encodeURIComponent(s)}`} className="status-stat">
-              <StatusBadge status={s} />
-              <strong>{counts[s]}</strong>
-            </Link>
+          {STATUSES.map((status) => (
+            <span key={status} className="status-stat">
+              <StatusBadge status={status} />
+              <strong>{tasks.filter((t) => t.status === status).length}</strong>
+            </span>
           ))}
         </div>
       </section>
 
       <div className="two-col">
         <section className="card">
-          <div className="card-header">
-            <h2>Upcoming deadlines</h2>
-            <Link to="/tasks?sort=dueDate-asc" className="link">
-              See all
-            </Link>
-          </div>
+          <h2>Upcoming deadlines</h2>
           {upcoming.length === 0 ? (
-            <EmptyState icon="🎉" title="Nothing due soon" />
+            <EmptyState title="Nothing due soon" />
           ) : (
             <ul className="mini-list">
               {upcoming.map((t) => (
                 <li key={t.id}>
                   <Link to={`/tasks/${t.id}`}>{t.title}</Link>
-                  <CourseChip course={getCourse(t.courseId)} />
-                  <span className={`due ${daysUntil(t.dueDate) <= 2 ? 'soon' : ''}`}>{dueLabel(t.dueDate)}</span>
+                  <span className="chip">{getCourse(t.courseId)?.code}</span>
+                  <span className="due">{formatDate(t.dueDate)}</span>
                 </li>
               ))}
             </ul>
@@ -108,7 +83,7 @@ export default function DashboardPage() {
                 <li key={t.id}>
                   <Link to={`/tasks/${t.id}`}>{t.title}</Link>
                   <StatusBadge status={t.status} />
-                  <span className="muted small">{timeAgo(t.updatedAt)}</span>
+                  <span className="muted small">{new Date(t.updatedAt).toLocaleDateString()}</span>
                 </li>
               ))}
             </ul>

@@ -1,65 +1,50 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { StatusBadge } from '../components/Badges';
+import ConfirmModal from '../components/ConfirmModal';
+import Modal from '../components/Modal';
 import TaskFilters from '../components/TaskFilters';
+import TaskForm from '../components/TaskForm';
 import TaskItem from '../components/TaskItem';
 import { EmptyState, ErrorState, Loader } from '../components/StateViews';
 import { useData } from '../context/DataContext';
-import { useProfile } from '../context/ProfileContext';
-import useTaskEditor from '../hooks/useTaskEditor';
-import { STATUSES } from '../utils/constants';
-import { DEFAULT_FILTERS, filterTasks, sortTasks } from '../utils/taskFilters';
+import { filterTasks, sortTasks } from '../utils/taskFilters';
 
 export default function TasksPage() {
-  const { tasks, courses, loading, error, reload, getCourse, setTaskStatus } = useData();
-  const { profile } = useProfile();
-  const taskEditor = useTaskEditor();
-  const [view, setView] = useState('list');
-  const [dragOver, setDragOver] = useState(null);
+  const { tasks, courses, loading, error, loadData, getCourse, addTask, editTask, changeTaskStatus, removeTask } =
+    useData();
 
-  // Filters live in the URL so a filtered view can be bookmarked or linked to.
-  const [params, setParams] = useSearchParams();
-  const filters = Object.fromEntries(
-    Object.entries(DEFAULT_FILTERS).map(([key, fallback]) => [key, params.get(key) ?? fallback]),
-  );
-  const sort = params.get('sort') ?? profile?.preferences?.defaultSort ?? 'dueDate-asc';
-  const hasActive = Object.entries(DEFAULT_FILTERS).some(([key, fallback]) => filters[key] !== fallback);
-
-  const setParam = (key, value) => {
-    const next = new URLSearchParams(params);
-    if (value === '' || value === DEFAULT_FILTERS[key]) next.delete(key);
-    else next.set(key, value);
-    setParams(next, { replace: true });
-  };
-
-  const clearFilters = () => {
-    const next = new URLSearchParams();
-    if (params.has('sort')) next.set('sort', params.get('sort'));
-    setParams(next, { replace: true });
-  };
+  const [filters, setFilters] = useState({ search: '', status: 'all', priority: 'all', course: 'all' });
+  const [sortBy, setSortBy] = useState('dueDate');
+  const [showForm, setShowForm] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(null);
 
   if (loading) return <Loader label="Loading tasks…" />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
+  if (error) return <ErrorState message={error} onRetry={loadData} />;
 
-  const visible = sortTasks(filterTasks(tasks, filters), sort);
+  const visibleTasks = sortTasks(filterTasks(tasks, filters), sortBy);
 
-  const renderItem = (task, extra) => (
-    <TaskItem
-      key={task.id}
-      task={task}
-      course={getCourse(task.courseId)}
-      onStatusChange={setTaskStatus}
-      onEdit={taskEditor.openEdit}
-      onDelete={taskEditor.askDelete}
-      {...extra}
-    />
-  );
+  const openAdd = () => {
+    setEditingTask(null);
+    setShowForm(true);
+  };
 
-  const drop = (status) => (e) => {
-    e.preventDefault();
-    setDragOver(null);
-    const task = tasks.find((t) => String(t.id) === e.dataTransfer.getData('text/plain'));
-    if (task && task.status !== status) setTaskStatus(task.id, status).catch(() => {});
+  const openEdit = (task) => {
+    setEditingTask(task);
+    setShowForm(true);
+  };
+
+  const handleSave = async (values) => {
+    if (editingTask) {
+      await editTask(editingTask.id, values);
+    } else {
+      await addTask(values);
+    }
+    setShowForm(false);
+  };
+
+  const handleDelete = async () => {
+    await removeTask(deletingTask.id);
+    setDeletingTask(null);
   };
 
   return (
@@ -68,82 +53,50 @@ export default function TasksPage() {
         <div>
           <h1>Tasks</h1>
           <p className="muted">
-            Showing {visible.length} of {tasks.length} tasks
+            Showing {visibleTasks.length} of {tasks.length} tasks
           </p>
         </div>
-        <div className="header-actions">
-          <div className="segmented" role="group" aria-label="View">
-            <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>
-              List
-            </button>
-            <button type="button" aria-pressed={view === 'board'} onClick={() => setView('board')}>
-              Board
-            </button>
-          </div>
-          <button type="button" className="btn btn-primary" onClick={taskEditor.openCreate}>
-            + Add task
-          </button>
-        </div>
+        <button type="button" className="btn btn-primary" onClick={openAdd}>
+          + Add task
+        </button>
       </header>
 
       <TaskFilters
         filters={filters}
-        sort={sort}
+        setFilters={setFilters}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
         courses={courses}
-        onFilterChange={setParam}
-        onSortChange={(value) => setParam('sort', value)}
-        onClear={clearFilters}
-        hasActive={hasActive}
       />
 
-      {visible.length === 0 ? (
-        <EmptyState icon="🔍" title={tasks.length ? 'No tasks match these filters' : 'No tasks yet'}>
-          {hasActive ? (
-            <button type="button" className="btn" onClick={clearFilters}>
-              Clear filters
-            </button>
-          ) : (
-            <button type="button" className="btn btn-primary" onClick={taskEditor.openCreate}>
-              Add your first task
-            </button>
-          )}
-        </EmptyState>
-      ) : view === 'list' ? (
-        <ul className="task-list card">{visible.map((task) => renderItem(task))}</ul>
+      {visibleTasks.length === 0 ? (
+        <EmptyState title="No tasks found" />
       ) : (
-        <div className="board">
-          {STATUSES.map((status) => {
-            const column = visible.filter((t) => t.status === status);
-            return (
-              <section
-                key={status}
-                className={`board-column ${dragOver === status ? 'drag-over' : ''}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(status);
-                }}
-                onDragLeave={() => setDragOver(null)}
-                onDrop={drop(status)}
-              >
-                <header>
-                  <StatusBadge status={status} />
-                  <span className="muted">{column.length}</span>
-                </header>
-                <ul className="task-list">
-                  {column.map((task) =>
-                    renderItem(task, {
-                      draggable: true,
-                      onDragStart: (e) => e.dataTransfer.setData('text/plain', String(task.id)),
-                    }),
-                  )}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        <ul className="task-list card">
+          {visibleTasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              course={getCourse(task.courseId)}
+              onStatusChange={changeTaskStatus}
+              onEdit={openEdit}
+              onDelete={setDeletingTask}
+            />
+          ))}
+        </ul>
       )}
 
-      {taskEditor.dialogs}
+      <Modal open={showForm} title={editingTask ? 'Edit task' : 'New task'} onClose={() => setShowForm(false)}>
+        <TaskForm initial={editingTask} courses={courses} onSubmit={handleSave} onCancel={() => setShowForm(false)} />
+      </Modal>
+
+      <ConfirmModal
+        open={deletingTask !== null}
+        title="Delete task?"
+        message={`"${deletingTask?.title}" will be deleted.`}
+        onConfirm={handleDelete}
+        onCancel={() => setDeletingTask(null)}
+      />
     </div>
   );
 }

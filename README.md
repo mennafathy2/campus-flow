@@ -1,76 +1,59 @@
 # Campus Flow – Student Productivity Platform
 
-A React web app that helps university students organise their courses, manage academic tasks, track deadlines and monitor their progress.
+A React web app that helps university students organize their courses, manage their tasks and keep track of deadlines.
 
 ## Tech stack
 
-- **React 19** + **Vite**
-- **React Router 7**: routes for every section, dynamic routes for course and task details, and a 404 page
-- **Axios**: every read and write goes through a mock REST API
-- **json-server**: mock REST API backed by `db.json`
-- **Context API**: `DataContext` (courses + tasks), `ProfileContext` (profile + theme), `ToastContext` (success / error messages)
+- React + Vite
+- React Router (pages, dynamic routes for course and task details, 404 page)
+- Axios for all API calls
+- json-server as a fake REST API (data is saved in `db.json`)
+- Context API: `DataContext` (courses and tasks), `ProfileContext` (profile and theme), `ToastContext` (success / error messages)
 
-## Getting started
+## How to run
 
 ```bash
 npm install
 npm run dev
 ```
 
-`npm run dev` starts both servers:
-
-| Server | URL |
-| --- | --- |
-| React app (Vite) | http://localhost:5173 |
-| Mock API (json-server) | http://localhost:3001 |
-
-You can also run them separately with `npm run server` and `npm run client`.
+Then open http://localhost:5173. The API runs on http://localhost:3001.
 
 ## Features
 
-| Section | What it does |
-| --- | --- |
-| Dashboard | Total courses and tasks, overdue count, completion rate, tasks by status, upcoming deadlines, recently updated tasks, links to every section |
-| Courses | List, add, edit and delete courses (name, code, instructor, description, colour); course details page with that course's tasks |
-| Tasks | List and board views, add, edit and delete tasks, change status in place (board supports drag and drop), task details page |
-| Search, filter and sort | Search by title; filter by status, priority and course (filters combine); sort by due date or priority; filters are kept in the URL |
-| Profile and settings | View and edit profile; theme (light / dark / system) and default task sorting |
+- **Dashboard:** total courses and tasks, number of tasks in each status, upcoming deadlines, recently updated tasks.
+- **Courses:** list, add, edit and delete courses, and a details page that shows the course's tasks.
+- **Tasks:** list, add, edit and delete tasks, change the status, and a details page for each task.
+- **Search, filter and sort:** search by title, filter by status, priority and course (together), sort by due date or priority.
+- **Profile & Settings:** view and edit the profile, choose light or dark theme.
+- **Bonus:** the delete confirmation and the forms open in a modal made with `createPortal`, and `useRef` focuses the first input when a form opens.
 
-### React concepts covered
-
-- **Hooks**: `useState`, `useEffect`, `useCallback`, `useMemo`, `useRef`, `useContext`, plus a custom hook (`useTaskEditor`)
-- **API states**: loading spinners, error screens with retry, success / error toasts; local state is updated after every request so all pages stay consistent
-- **HTTP methods**: GET (lists, profile), POST (create), PUT (edit course / task / profile), PATCH (task status, preferences), DELETE
-- **Bonus: portals**: `ConfirmModal` (and the form modal) render with `createPortal` into `#modal-root`
-- **Bonus: refs**: forms focus their first input when opened; the confirm dialog focuses Cancel
-
-## API endpoints (json-server)
+## API (json-server)
 
 | Method | Endpoint |
 | --- | --- |
-| GET / POST | `/courses`, `/tasks` |
-| PUT / DELETE | `/courses/:id`, `/tasks/:id` |
-| PATCH | `/tasks/:id` |
-| GET / PUT / PATCH | `/profile` |
+| GET, POST | `/courses`, `/tasks` |
+| PUT, DELETE | `/courses/:id`, `/tasks/:id` |
+| PATCH | `/tasks/:id` (status) |
+| GET, PUT, PATCH | `/profile` |
 
 ## Project structure
 
 ```
 src/
-  api/          Axios client and one module per resource
-  components/   Layout, modals, forms, badges, task item, filters
+  api/          axios client + courses, tasks and profile requests
+  components/   layout, modals, forms, badges, task item, filters
   context/      DataContext, ProfileContext, ToastContext
-  hooks/        useTaskEditor
-  pages/        One component per route
-  styles/       base, tasks, courses, filters, profile (incl. dark theme)
-  utils/        constants, dates, filtering / sorting helpers
+  pages/        one component for each route
+  styles/       css files
+  utils/        constants, dates, filter and sort functions
 ```
 
 ## Team and branches
 
 | Member | Branch | Part |
 | --- | --- | --- |
-| Demyana Yasser | `demyana-yasser` | Project setup, Axios API layer, contexts, layout and routing, shared components (portal modals), Dashboard, 404 page |
-| Dai Ahmed | `dai-ahmed` | Tasks management: task list and board, add / edit / delete, status updates, task details |
-| Menna Fathy | `menna-fathy` | Courses management: course list, add / edit / delete, course details with its tasks |
-| Mariam Labib | `mariam-labib` | Search, filtering and sorting; profile and settings; dark theme |
+| Demyana Yasser | `demyana-yasser` | Project setup, API layer, contexts, layout and routing, modals, Dashboard, 404 page |
+| Dai Ahmed | `dai-ahmed` | Tasks: list, add / edit / delete, status, task details |
+| Menna Fathy | `menna-fathy` | Courses: list, add / edit / delete, course details with its tasks |
+| Mariam Labib | `mariam-labib` | Search, filters and sorting, profile and settings, dark theme |

@@ -1,33 +1,23 @@
-import { PRIORITY_RANK } from './constants';
+const PRIORITY_ORDER = { High: 1, Medium: 2, Low: 3 };
 
-export const DEFAULT_FILTERS = {
-  q: '',
-  status: 'all',
-  priority: 'all',
-  course: 'all',
-};
-
-// Every active filter must match (filters combine with AND).
-export function filterTasks(tasks, { q, status, priority, course }) {
-  const query = q.trim().toLowerCase();
+// A task is shown only if it matches every filter.
+export function filterTasks(tasks, filters) {
+  const search = filters.search.trim().toLowerCase();
   return tasks.filter(
     (task) =>
-      (!query || task.title.toLowerCase().includes(query)) &&
-      (status === 'all' || task.status === status) &&
-      (priority === 'all' || task.priority === priority) &&
-      (course === 'all' || String(task.courseId) === course),
+      task.title.toLowerCase().includes(search) &&
+      (filters.status === 'all' || task.status === filters.status) &&
+      (filters.priority === 'all' || task.priority === filters.priority) &&
+      (filters.course === 'all' || String(task.courseId) === filters.course),
   );
 }
 
-export function sortTasks(tasks, sort) {
-  const [field, direction] = sort.split('-');
-  const sign = direction === 'desc' ? -1 : 1;
-  return [...tasks].sort((a, b) => {
-    const diff =
-      field === 'priority'
-        ? PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
-        : a.dueDate.localeCompare(b.dueDate);
-    // Ties fall back to the soonest due date so the order is stable.
-    return sign * diff || a.dueDate.localeCompare(b.dueDate);
-  });
+export function sortTasks(tasks, sortBy) {
+  const sorted = [...tasks];
+  if (sortBy === 'priority') {
+    sorted.sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+  } else {
+    sorted.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }
+  return sorted;
 }

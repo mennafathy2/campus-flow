@@ -38,10 +38,6 @@ body {
   background: var(--bg);
 }
 
-body.no-scroll {
-  overflow: hidden;
-}
-
 h1,
 h2,
 h3 {
@@ -350,31 +346,6 @@ textarea {
   color: var(--danger);
 }
 
-.segmented {
-  display: inline-flex;
-  padding: 3px;
-  gap: 2px;
-  border-radius: 8px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-.segmented button {
-  border: none;
-  background: transparent;
-  padding: 0.35rem 0.8rem;
-  border-radius: 6px;
-  cursor: pointer;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.segmented button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-}
-
 /* ---------- Forms ---------- */
 .form {
   display: flex;
@@ -620,10 +591,6 @@ textarea {
   color: var(--danger);
 }
 
-.state-emoji {
-  font-size: 2rem;
-}
-
 /* ---------- Badges ---------- */
 .badge,
 .chip {
@@ -640,12 +607,6 @@ textarea {
 .chip {
   background: var(--surface-2);
   color: var(--text-muted);
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
 }
 
 .status-todo {
@@ -681,11 +642,6 @@ textarea {
 .due {
   font-size: 0.82rem;
   color: var(--text-muted);
-}
-
-.due.soon {
-  color: var(--warning);
-  font-weight: 600;
 }
 
 .due.overdue {
@@ -725,46 +681,6 @@ a.stat-card:hover {
 .stat-value {
   font-size: 1.9rem;
   line-height: 1.1;
-}
-
-.stat-hint {
-  color: var(--text-muted);
-}
-
-.tone-accent .stat-value {
-  color: var(--accent);
-}
-
-.tone-success .stat-value {
-  color: var(--success);
-}
-
-.tone-danger .stat-value {
-  color: var(--danger);
-}
-
-.progress-bar {
-  display: flex;
-  height: 10px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-
-.progress-bar .segment {
-  transition: width 0.4s;
-}
-
-.progress-bar .status-todo {
-  background: #a8a29e;
-}
-
-.progress-bar .status-progress {
-  background: var(--info);
-}
-
-.progress-bar .status-done {
-  background: var(--success);
 }
 
 .status-stats {

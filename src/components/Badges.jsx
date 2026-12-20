@@ -7,13 +7,3 @@ export function StatusBadge({ status }) {
 export function PriorityBadge({ priority }) {
   return <span className={`badge priority-${priority.toLowerCase()}`}>{priority}</span>;
 }
-
-export function CourseChip({ course }) {
-  if (!course) return <span className="chip muted">No course</span>;
-  return (
-    <span className="chip">
-      <span className="dot" style={{ background: course.color }} />
-      {course.code}
-    </span>
-  );
-}
