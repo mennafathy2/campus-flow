@@ -53,7 +53,7 @@ src/
 
 | Member | Branch | Part |
 | --- | --- | --- |
-| Demyana Yasser | `demyana-yasser` | Project setup, API layer, contexts, layout and routing, modals, Dashboard, 404 page |
-| Dai Ahmed | `dai-ahmed` | Tasks: list, add / edit / delete, status, task details |
-| Menna Fathy | `menna-fathy` | Courses: list, add / edit / delete, course details with its tasks |
-| Mariam Labib | `mariam-labib` | Search, filters and sorting, profile and settings, dark theme |
+| Demyana Yasser | `demyana-yasser` | Dashboard (stats, tasks by status, upcoming deadlines, recently updated), layout and sidebar, routing, 404 page, loading data from the API, loading / error / empty states and toasts |
+| Menna Fathy | `menna-fathy` | Courses: list, add / edit / delete, course details with its tasks, courses API (CRUD) |
+| Dai Ahmed | `dai-ahmed` | Tasks: list, add / edit / delete, task details, status, priority, linking a task to a course, tasks API (CRUD) |
+| Mariam Labib | `mariam-labib` | Search, filters and sorting, profile and settings, light / dark theme, shared Axios setup, confirmation modal with a portal (bonus) |
